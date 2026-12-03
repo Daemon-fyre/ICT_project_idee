@@ -5,11 +5,12 @@
 - cijfercode raden
 - juist/fout display
 - score + score display
+- cijfercode display
+- input + input display
 - 
 
 # wat nog niet werkt/gemaakt is:
-- cijfercode display
-- input + input display
 - WPF
 - communicatie µC <-> WPF
+- per ongelijk 3x4 numpad gekocht ipv 4x4
 - 

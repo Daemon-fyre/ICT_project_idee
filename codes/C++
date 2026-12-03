@@ -2,22 +2,22 @@
 #include <Keypad.h>
 
 // LCD ----------------
-LiquidCrystal lcd( 5,  4, A0, A1, A2, A3, A4, A5,  2,  3);
-                //RS, EN, D0, D1, D2, D3, D4, D5, D6, D7);
+LiquidCrystal lcd(5, 4, A0, A1, A2, A3, A4, A5, 2, 3);
+//RS,  E, D0, D1, D2, D3, D4, D5, D6, D7);
 
 // Keypad ----------------
 const byte ROWS = 4;
-const byte COLS = 4;
+const byte COLS = 3;
 
 char keys[ROWS][COLS] = {
-  {'1','2','3','A'},
-  {'4','5','6','B'},
-  {'7','8','9','C'},
-  {'*','0','#','D'}
+  {'1','2','3'},
+  {'4','5','6'},
+  {'7','8','9'},
+  {'*','0','#'}
 };
 
-byte rowPins[ROWS] = {13, 12, 11, 10};
-byte colPins[COLS] = {9, 8, 7, 6};
+byte rowPins[ROWS] = { 13, 12, 11, 10 };
+byte colPins[COLS] = { 9, 8, 7 };
 
 Keypad keypad = Keypad(makeKeymap(keys), rowPins, colPins, ROWS, COLS);
 
@@ -30,174 +30,206 @@ byte nr_4 = 0;
 byte nr_5 = 0;
 byte nr_6 = 0;
 
-String ww = "";
+int totaal = 0;
+String cijfercode = "";
 String invoer = "";
+int score = 0;
+char key;
 
-// Code ----------------
 void setup()
 {
-  Serial.begin(9600);
-  randomSeed(analogRead(A0));
+    Serial.begin(9600);
+    randomSeed(analogRead(A0));
 
-  // LCD starten
-  lcd.begin(16,2);
+    // LCD starten
+    lcd.begin(16, 2);
 
-  // Startscherm
-  lcd.setCursor(0, 0);
-  lcd.print("select");
-  lcd.setCursor(0, 1);
-  lcd.print("difficulty");
- 
-
-  Serial.println("Systeem gestart");
+    selectDifficulty();
+    Serial.println("Systeem gestart");
 }
 
-//---------------------------------------------------
-void loop()
-{  
-  char key = keypad.getKey();
+// code ----------------
+void selectDifficulty()
+{
+    lcd.clear();
 
-  if (key)
-  {
-    Serial.print("Toets: ");
-    Serial.println(key);
+    // Startscherm
+    lcd.setCursor(0, 0);
+    lcd.print("select");
+    lcd.setCursor(0, 1);
+    lcd.print("difficulty");
+}
+
+
+void difficulty_1()
+{
+    //3 getallen te onthouden
+    lcd.clear();
+
+
     
-    // difficulty 1,  3 getallen -------
-    if (key == 'A')
-    {      
-      // difficulty selected screen
-      lcd.clear();
-      lcd.setCursor(0, 0);
-      lcd.print("difficulty: 1");
-      Serial.println("difficulty: 1");
-      lcd.setCursor(0, 1);
-      lcd.print("3 getallen");
-      Serial.println("3 getallen");
-      delay(3000);
-      lcd.clear();
-      
-      // aanmaken, cijfercode
-      nr_1 = random(0,10);
-      nr_2 = random(0,10);
-      nr_3 = random(0,10);
-      ww = String(nr_1) + String(nr_2) + String(nr_3);
-      
-      // tonen cijfercode
-      for (int i = 3; i >=0; i--)
-      {
+    // difficulty selected screen
+    lcd.setCursor(0, 0);
+    lcd.print("difficulty: 1");
+    Serial.println("difficulty: 1");
+    lcd.setCursor(0, 1);
+    lcd.print("3 getallen");
+    Serial.println("3 getallen");
+    delay(3000);
+    lcd.clear();
+
+    // aanmaken, cijfercode
+    nr_1 = random(0, 10);
+    nr_2 = random(0, 10);
+    nr_3 = random(0, 10);
+    totaal = nr_1 * 100 + nr_2 * 10 + nr_3;
+    cijfercode = String(totaal);
+
+    // tonen cijfercode
+    for (int i = 3; i >= 0; i--)
+    {
         lcd.setCursor(0, 0);
-        lcd.print("code: " + ww);
-        Serial.println("code: " + ww);
+        lcd.print("code: " + cijfercode);
+        Serial.println("code: " + cijfercode);
         lcd.setCursor(0, 1);
         lcd.print("nog " + String(i) + " seconden");
-        Serial.println("nog " + String (i) + " seconden");
+        Serial.println("nog " + String(i) + " seconden");
         delay(1000);
-      }
-        
-      // opvragen cijfercode
-      	for(int i = 0; i <= 2; i++)
-      	{
-      		lcd.setCursor(0, 0);
-      		lcd.print("invoer: " + String(invoer));
-          	Serial.println("invoer: " + String(invoer));
-        	if (key >= '0' && key <= '9')
-        	{
-      			invoer += key;
-        	
-      			lcd.setCursor(i, 1);
-      			lcd.print(invoer);
-        	  	delay(100);
-        		Serial.println("input " + String(i));
-       		}
-      	}      
-     }
-	
-    // difficulty 2,  4 getallen -------
-    if (key == 'B')
-    {
-     lcd.clear();
-      
-      nr_1 = random(0,10);
-      nr_2 = random(0,10);
-      nr_3 = random(0,10);
-      
-      for (int i = 0; i <= 4; i++)
-      {
-      	invoer += key;
-      } 
-    }
-    
-    // difficulty 3,  5 getallen -------
-    if (key == 'C')
-    {
-     lcd.clear();
-      
-      nr_1 = random(0,10);
-      nr_2 = random(0,10);
-      nr_3 = random(0,10);
-      
-      for (int i = 0; i <= 5; i++)
-      {
-      	invoer += key;
-      } 
-    }
-    
-    // difficulty 4, 6 getallen -------
-    if (key == 'D')
-    {
-     lcd.clear();
-      
-      nr_1 = random(0,10);
-      nr_2 = random(0,10);
-      nr_3 = random(0,10);
-      
-      for (int i = 0; i <= 6; i++)
-      {
-      	invoer += key;
-      } 
+        lcd.clear();
     }
 
-    // Controle met #
-    if (key == '#')
+    // opvragen cijfercode
+    for (int i = 1; i < 4; i++)
     {
-      lcd.clear();
+        lcd.setCursor(0, 0);
+        lcd.print("invoer:");
 
-      if (invoer == ww)
-      {
+        key = keypad.waitForKey();
+        invoer = invoer + key;
+
+        lcd.setCursor(8, 0);
+        lcd.print(invoer);
+        Serial.println("invoer: " + String(invoer));
+
+        Serial.println("input " + String(i));
+        delay(100);
+
+    }
+}
+
+void difficulty_2()
+{
+    //4 getallen te onthouden
+    lcd.clear();
+
+
+}
+
+void difficulty_3()
+{
+    //5 getallen te onthouden
+    lcd.clear();
+
+
+}
+
+void difficulty_4()
+{
+    //6 getallen te onthouden
+    lcd.clear();
+
+
+}
+
+void check_input()
+{
+    lcd.clear();
+
+    if (invoer == cijfercode)
+    {
         Serial.println("Correcte code");
-        Serial.println("code: " + ww);
-        
-		lcd.setCursor(0, 0);
+        Serial.println("code: " + cijfercode);
+
+        lcd.setCursor(0, 0);
         lcd.print("Correct! :D");
         lcd.setCursor(0, 1);
-        lcd.print("code: " + ww);
-        
+        lcd.print("code: " + cijfercode);
+
+        score++;
+        Serial.println("+1 pts");
+
+        invoer = "";
         delay(3000);
-      }
-      else
-      {
+        selectDifficulty();
+
+    }
+    else
+    {
+        lcd.clear();
+
         Serial.println("Foute code");
-        Serial.println("code: " + ww);
-        
-		lcd.setCursor(0, 0);
+        Serial.println("code: " + cijfercode);
+
+        lcd.setCursor(0, 0);
         lcd.print("Fout :(");
         lcd.setCursor(0, 1);
-        lcd.print("code: " + ww);
+        lcd.print("code: " + cijfercode);
 
+        delay(2000);
+        lcd.clear();
+        lcd.setCursor(0, 0);
+        lcd.print("score: " + String(score));
+        lcd.setCursor(0, 1);
+        lcd.print("play again?");
+        Serial.println("score: " + String(score));
+
+        invoer = "";
         delay(3000);
-      }
+        selectDifficulty();
     }
+}
 
-    // Wissen met *
-    if (key == '*')
+
+void loop()
+{
+    key = keypad.getKey();
+
+    if (key)
     {
-      Serial.println("Invoer gewist");
+        Serial.print("Toets: ");
+        Serial.println(key);
 
-      invoer = "";
+        // difficulty 1,  3 getallen --------------
+        if (key == '*')
+        {
+            difficulty_1();
+        }
 
-      lcd.clear();
-      lcd.setCursor(0, 0);
-      lcd.print("Voer code in:");
+        // difficulty 2,  4 getallen --------------
+        if (key == 'B')
+        {
+            difficulty_2();
+        }
+
+        // difficulty 3,  5 getallen --------------
+        if (key == 'C')
+        {
+            difficulty_3();
+        }
+
+        // difficulty 4, 6 getallen --------------
+        if (key == 'D')
+        {
+            difficulty_4();
+        }
+
+        // Controle met # --------------
+        if (key == '#')
+        {
+            check_input();
+        }
+
+        // Wissen met * --------------
+
     }
-  }
 }
