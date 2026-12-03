@@ -7,6 +7,8 @@
 - score + score display
 - cijfercode display
 - input + input display
+- alle 4 difficulties
+- points system
 - 
 
 # wat nog niet werkt/gemaakt is:
